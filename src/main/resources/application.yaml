@@ -1,0 +1,33 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /shop
+
+joinfaces:
+  jsf:
+    project-stage: Development
+  primefaces:
+    theme: saga
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:projectdb;DB_CLOSE_DELAY=-1
+    driverClassName: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .xhtml
+
+mobile:
+  api:
+    key: MySuperSecretKey123!

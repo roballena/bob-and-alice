@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<h:head>
+    <title>Product Management - Alice's Online Shop</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <h:outputStylesheet library="css" name="style.css"/>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // jQuery animations
+            $('.product-form').hide().slideDown(600);
+            $('.product-table').hide().fadeIn(800);
+
+            // Hover effects on table rows
+            $('tbody tr').hover(
+                function() { $(this).css('background-color', '#f5f5f5'); },
+                function() { $(this).css('background-color', ''); }
+            );
+        });
+
+        function confirmDelete(productName) {
+            return confirm('Are you sure you want to delete ' + productName + '?');
+        }
+    </script>
+</h:head>
+<h:body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>Product Management</h1>
+            <div class="user-info">
+                Welcome, #{loginBean.username}
+                <h:form style="display: inline;">
+                    <h:commandButton value="Logout"
+                                     action="#{loginBean.logout}"
+                                     styleClass="btn btn-secondary"/>
+                </h:form>
+            </div>
+        </div>
+
+        <div class="content">
+            <h:messages globalOnly="true" styleClass="messages"/>
+
+            <!-- Add/Edit Product Form -->
+            <div class="product-form">
+                <h2>#{productBean.editMode ? 'Edit Product' : 'Add New Product'}</h2>
+                <h:form id="productForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <h:outputLabel for="name" value="Product Name:"/>
+                            <h:inputText id="name"
+                                         value="#{productBean.productName}"
+                                         required="true"
+                                         styleClass="form-control"
+                                         requiredMessage="Product name is required"/>
+                        </div>
+
+                        <div class="form-group">
+                            <h:outputLabel for="price" value="Price:"/>
+                            <h:inputText id="price"
+                                         value="#{productBean.productPrice}"
+                                         required="true"
+                                         styleClass="form-control"
+                                         requiredMessage="Price is required">
+                                <f:validateDoubleRange minimum="0.01"/>
+                            </h:inputText>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <h:commandButton value="Add Product"
+                                         action="#{productBean.addProduct}"
+                                         rendered="#{!productBean.editMode}"
+                                         styleClass="btn btn-primary"/>
+                        <h:commandButton value="Update Product"
+                                         action="#{productBean.updateProduct}"
+                                         rendered="#{productBean.editMode}"
+                                         styleClass="btn btn-primary"/>
+                        <h:commandButton value="Cancel"
+                                         action="#{productBean.cancelEdit}"
+                                         rendered="#{productBean.editMode}"
+                                         immediate="true"
+                                         styleClass="btn btn-secondary"/>
+                    </div>
+                </h:form>
+            </div>
+
+            <!-- Product List -->
+            <div class="product-table">
+                <h2>Products List</h2>
+                <h:dataTable value="#{productBean.products}"
+                             var="product"
+                             styleClass="table"
+                             headerClass="table-header"
+                             rowClasses="table-row">
+
+                    <h:column>
+                        <f:facet name="header">ID</f:facet>
+                        #{product.id}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Product Name</f:facet>
+                        #{product.name}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Price</f:facet>
+                        #{product.getDecryptedPrice()}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Actions</f:facet>
+                        <h:form style="display: inline;">
+                            <h:commandButton value="Edit"
+                                             action="#{productBean.editProduct(product)}"
+                                             styleClass="btn btn-small btn-info">
+                                <f:setPropertyActionListener target="#{productBean.selectedProduct}"
+                                                             value="#{product}"/>
+                            </h:commandButton>
+                        </h:form>
+
+                        <h:form style="display: inline;">
+                            <h:commandButton value="Delete"
+                                             action="#{productBean.deleteProduct(product.id)}"
+                                             onclick="return confirmDelete('#{product.name}')"
+                                             styleClass="btn btn-small btn-danger">
+                                <f:setPropertyActionListener target="#{productBean.productIdToDelete}"
+                                                             value="#{product.id}"/>
+                            </h:commandButton>
+                        </h:form>
+                    </h:column>
+                </h:dataTable>
+
+                <h:outputText value="No products available."
+                              rendered="#{empty productBean.products}"
+                              styleClass="no-data"/>
+            </div>
+        </div>
+    </div>
+</h:body>
+</html>
